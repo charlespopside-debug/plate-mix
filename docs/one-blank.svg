@@ -1,0 +1,27 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1000" height="344" viewBox="0 0 1000 344" role="img" aria-labelledby="title details">
+<title id="title">One blank, 30 good sheets</title>
+<desc id="details">The repeating six-position plate prints two peach labels, two tea labels and one plum label per sheet. Leave the sixth position blank. Thirty sheets yield 60 peach, 60 tea and 30 plum. One less permitted tea label makes this infeasible.</desc>
+<defs>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#dadfd8" stroke-width="2"/></pattern>
+  <g id="peach"><rect width="139" height="120" fill="#ffc3a3" rx="8"/><path fill="#ea6042" d="M70 41C32 18 17 76 70 99c50-25 37-81 0-58Z"/><path fill="#cf3c28" d="M70 41Q91 70 70 99c6-24 7-35 0-58Z"/><path fill="#225234" d="M70 40Q74 14 104 18Q94 41 70 40"/><path fill="none" stroke="#fff3d6" stroke-linecap="round" stroke-width="5" d="M46 52q-4 5-3 11"/></g>
+  <g id="tea"><rect width="139" height="120" fill="#cae1aa" rx="8"/><path fill="#23613e" d="M70 87Q38 48 85 15Q104 52 70 87"/><path fill="#639328" d="M68 92Q28 83 30 47Q71 48 68 92M72 92Q74 60 109 55Q109 89 72 92"/><path d="M68 100 83 33M69 90 43 60M70 90 95 69" stroke="#f3f1cc" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="plum"><rect width="139" height="120" fill="#d9c8eb" rx="8"/><circle cx="70" cy="68" r="34" fill="#774181"/><path fill="#502061" d="M70 102Q115 60 70 34a34 34 0 0 1 0 68"/><path d="M70 39Q77 13 105 20Q96 40 70 39M70 39Q55 10 34 20Q39 38 70 39" fill="#174a3c"/><path d="M49 55l-2 6" stroke="#efc4f6" stroke-width="5" stroke-linecap="round"/></g>
+</defs>
+<rect width="1000" height="344" rx="14" fill="#143e37"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="35" y="31" width="467" height="282" fill="#fffef9" rx="9"/>
+<use xlink:href="#peach" x="50" y="47"/><use xlink:href="#peach" x="199" y="47"/><use xlink:href="#tea" x="348" y="47"/>
+<use xlink:href="#tea" x="50" y="177"/><use xlink:href="#plum" x="199" y="177"/>
+<rect x="348" y="177" width="139" height="120" fill="url(#hatch)" rx="8" stroke="#a9b4a9" stroke-dasharray="5 4"/>
+<rect x="379" y="221" width="77" height="32" fill="#fffef9" rx="10"/>
+<text x="417.5" y="243" text-anchor="middle" fill="#5c685d" font-weight="bold" font-size="15">Blank</text>
+<g transform="translate(553 0)">
+<text y="56" font-size="15" font-weight="bold" letter-spacing="2.7" fill="#b7d2c6">ONE FIXED PLATE</text>
+<text y="116" font-size="55" font-weight="bold" fill="#e4f7b8">30 sheets</text>
+<path stroke="#537269" d="M0 139H395M0 257H395"/>
+<g font-size="20" fill="#fffef9">
+<text y="172">Peach</text><text y="207">Tea</text><text y="242">Plum</text>
+<g x="0" text-anchor="end"><text x="221" y="172">2 × 30</text><text x="221" y="207">2 × 30</text><text x="221" y="242">1 × 30</text><text x="394" y="172">60 labels</text><text x="394" y="207">60 labels</text><text x="394" y="242">30 labels</text></g>
+</g>
+<text y="294" font-size="18" fill="#c5dfd3">Only tea has an overrun. Its cap is 20.</text>
+</g></g></svg>
