@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate Mix · 标签拼版计算器</title>
+<style>
+:root{--ink:#193b37;--accent:#126351;--paper:#f6f5ef;--line:#dedfd6;--muted:#60716c;--red:#ac3926;--soft:#e4efe8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input{color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;background:white;min-width:0;max-width:100%;min-height:38px;padding:6px 10px}
+button{font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .16s}
+button:hover{background:#efefe7;border-color:#a5b7ac}
+button:focus-visible,input:focus{outline:3px solid #78c0ae;outline-offset:1px}
+button:disabled{opacity:.35;cursor:not-allowed}
+input[type=number]{appearance:textfield;text-align:right}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input:invalid{border-color:var(--red);background:#fff4ef}
+p,h1,h2{margin:0}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.28;letter-spacing:-.035em;font-weight:720}
+h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
+main,header{max-width:1200px;width:94%;margin:auto}
+header,.row,.tools,.brand,.sku,.tabs{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{height:76px;border-bottom:1px solid #d6dacf}
+.brand{font:bold 23px/1 system-ui;letter-spacing:-.06em}
+.brand svg{width:34px;height:34px}
+.tools{gap:8px}
+.tools button{background:transparent;border-color:#cdd4c9}
+.tools button:hover{background:white}
+.hero{padding:30px 0 23px;align-items:flex-end;flex-wrap:wrap;gap:20px}
+.hero p{margin-top:7px;color:var(--muted)}
+.tabs{gap:4px;padding:4px;background:#e9ebe3;border-radius:12px}
+.tabs button{background:transparent;border-color:transparent;color:#53635d;padding:5px 13px}
+.tabs button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #22372a1a}
+.tabs button:hover{color:var(--accent);background:#ffffff90}
+.layout{display:grid;align-items:start;grid-template-columns:minmax(385px, .88fr) minmax(0,1.18fr);gap:20px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 3px 7px #1f372908}
+.pad{padding:23px}
+.muted,small{color:var(--muted);font-size:13px}
+.step{display:grid;grid-template-columns:36px 64px 36px;gap:4px}
+.step button{font-size:20px;padding:0;background:#f7f8f4}
+.step input{text-align:center}
+.editor,.head{display:grid;align-items:center;grid-template-columns:minmax(85px,1.45fr) 1fr 1fr 28px;gap:9px}
+.editor{margin:9px 0}
+.head{color:var(--muted);font-size:13px;margin:23px 0 10px;align-items:end}
+.head span:nth-child(n+2){text-align:right}
+.editor input{width:100%;font-size:16px}
+.sku{gap:7px;min-width:0}
+.tag{font:bold 11px/23px ui-monospace,monospace;border-radius:6px;text-align:center;width:23px;flex-shrink:0;color:#1d3531;display:inline-block}
+.remove{font-size:20px;line-height:1;border:0;padding:0;color:#7a8580}
+.remove:hover{color:var(--red);background:#fff2ec}
+#add{width:100%;margin-top:6px;background:#f8f9f6;color:var(--accent);border:1px dashed #b6c8bd}
+.hint{margin-top:13px}
+.steps{border-top:1px solid var(--line);background:#fbfbf8}
+.steps h2{font-size:16px;margin-bottom:12px}
+.reason{font-size:14px;display:grid;align-items:baseline;grid-template-columns:10px 1fr;gap:10px;margin-top:9px}
+.reason:before{content:"";width:7px;height:7px;background:#9fae9f;border-radius:50%;transform:translateY(-1px)}
+.reason:last-child:before{background:#30856e}
+.warn,.bad{color:var(--red)}
+.warn .reason:last-child:before{background:var(--red)}
+.banner{background:var(--ink);color:white;display:grid;grid-template-columns:1.28fr 1fr 1fr;padding:22px 0}
+.banner.failed{background:#783e30}
+.metric{padding:0 24px;border-left:1px solid #ffffff33;display:flex;flex-direction:column;justify-content:space-between}
+.metric:first-child{border:0}
+.metric span{font-size:13px;opacity:.84}
+.metric b{font-size:32px;letter-spacing:-.035em;line-height:1.18;margin-top:6px}
+.metric:first-child b{color:#dcf8b0}
+.failed .metric:first-child b{color:#ffdebf;font-size:23px}
+.scene{background-color:#edf0e9;background-image:radial-gradient(#c2cfc3 .9px,transparent .95px);background-size:15px 15px;padding:19px 25px 24px}
+.scene .row{font-size:13px;margin-bottom:22px;font-weight:600;flex-wrap:wrap}
+.sheet{max-width:400px;margin:0 auto 9px;background:white;box-shadow:0 7px 15px #21362b15,0 1px 3px #21362b20;padding:14px;position:relative;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:5px}
+.sheet i{position:absolute;width:10px;height:10px;border:solid #9ca7a1;border-width:0 1px 1px 0;top:4px;left:4px}
+.sheet i:nth-child(2){left:auto;right:4px;transform:rotate(90deg)}
+.sheet i:nth-child(3){top:auto;bottom:4px;transform:rotate(-90deg)}
+.sheet i:nth-child(4){top:auto;bottom:4px;right:4px;left:auto;transform:rotate(180deg)}
+.label{min-width:0;position:relative;border-radius:5px;aspect-ratio:1.32;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.label svg{position:absolute;height:78%;width:76%}
+.label span{position:absolute;left:7%;top:5%;font:bold 11px ui-monospace,monospace}
+.blank{background:repeating-linear-gradient(-45deg,#fbfcfa,#fbfcfa 6px,#e6ebe5 6px,#e6ebe5 7px);border:1px dashed #becabf;color:#56685f;font-size:12px}
+.tablebox{padding:17px 23px 15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:8px 0 8px 9px;border-bottom:1px solid #e7eae5}
+th:first-child,td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere;max-width:155px}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td .tag{margin-right:7px}
+tr:last-child td{border:0}
+.empty{padding:55px 30px;text-align:center}
+.empty p{margin-top:12px}
+details{margin:22px 0 40px;font-size:14px;color:#54665e}
+summary{font-weight:600;cursor:pointer;display:list-item}
+details p{margin-top:10px;max-width:900px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}main,header{max-width:665px}.hero{gap:14px}.tabs{width:100%}.tabs button{flex:1;padding:4px}.pad{padding:20px}.metric{padding:0 18px}}
+@media(max-width:520px){header{height:65px}.hero{padding:20px 0 15px}.hero p{font-size:13px}.brand{font-size:19px;gap:6px}.tools{gap:4px}.tools button{font-size:13px;padding:5px 8px}.pad,.tablebox{padding:15px}.editor,.head{grid-template-columns:minmax(77px,1.3fr) 1fr 1fr 22px;gap:5px}.editor input{padding:6px;font-size:15px}.step{grid-template-columns:32px 44px 32px}.metric{padding:0 10px}.metric b{font-size:24px}.metric span,th,.head{font-size:12px}.scene{padding:15px}.sheet{gap:3px}.banner{padding:16px 0}.tag{width:19px;line-height:20px}.sku{gap:4px}th,td{padding-left:5px}table{font-size:13px}td .tag{margin-right:3px}.label span{font-size:9px}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;font-size:12px}.tools,.tabs,#add,.remove,.step button,details{display:none}.layout{grid-template-columns:40% 60%;gap:10px}main,header{max-width:none;width:100%}.pad,.metric,.tablebox{padding:10px}.editor,.head{grid-template-columns:1.3fr 1fr 1fr;gap:3px}.editor input{font-size:12px;padding:2px;border:none}.step{grid-template-columns:45px}th,td{font-size:12px}.sheet{max-width:320px}.metric b{font-size:21px}.card{box-shadow:none}.row,.editor,tr,.sheet{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#193b37" rx="9"/><path fill="#e4f7b8" d="M7 7h10v22H7z"/><path fill="#ffae87" d="M19 7h10v10H19z"/><path fill="#fff" d="M19 19h10v10H19z"/></svg>Plate Mix</div>
+<div class="tools"><button id="lang">English</button><button id="print"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3"/><path d="M6 14h12v7H6z"/></svg><span id="printLabel"></span></button></div>
+</header>
+<main>
+<section class="hero row"><div><h1 id="title"></h1><p id="subtitle"></p></div><div class="tabs" id="cases"></div></section>
+<div class="layout">
+<section class="card">
+<div class="pad">
+<div class="row"><div><h2><label for="slots" id="slotLabel"></label></h2><small id="slotHint"></small></div>
+<div class="step"><button id="minus">−</button><input id="slots" type="number" min="1" max="24" step="1" required value="6"><button id="plus">+</button></div></div>
+<div class="head" id="head"></div><div id="items"></div>
+<button id="add"></button><p class="muted hint" id="hint"></p>
+</div>
+<div class="steps pad" id="steps"></div>
+</section>
+<section class="card" aria-live="polite" id="result"></section>
+</div>
+<details><summary id="method"></summary><p id="formula"></p><p id="limits"></p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let en=false, selected=0, rows=[];
+const t=(zh,eng)=>en?eng:zh;
+const code=i=>String.fromCharCode(65+i);
+const colors=['#ffc3a3','#cae1aa','#d9c8eb','#ffda86','#b2dfec','#f9b9c7'];
+const hue=i=>colors[i%colors.length];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('en-US');
+const samples=[[[60,0],[40,20],[30,0]],[[60,0],[40,19],[30,0]],[[70,5],[49,1],[25,0]]];
+function name(r,i){return r.label??(t(['桃','茶','梅'],['Peach','Tea','Plum'])[r.fruit]||code(i))}
+function tag(i){return '<span class="tag" style="background:'+hue(i)+'">'+code(i)+'</span>'}
+function load(i){
+ selected=i; $('slots').value=6;rows=samples[i].map(([q,e],fruit)=>({q:String(q),e:String(e),fruit}));editor();update();
+}
+function editor(){
+ const labels=[t('款名','SKU'),t('需求量','Required'),t('最多多印','Extra cap')];
+ $('head').innerHTML=labels.map(s=>'<span>'+s+'</span>').join('');
+ $('items').innerHTML=rows.map((r,i)=>'<div class="editor"><div class="sku">'+tag(i)+'<input data-key="label" maxlength="28" aria-label="'+code(i)+' '+labels[0]+'" value="'+esc(name(r,i))+'"></div>'+
+ ['q','e'].map((k,j)=>'<input type="number" required min="'+(j?0:1)+'" max="100000" step="1" data-key="'+k+'" aria-label="'+code(i)+' '+labels[j+1]+'" value="'+esc(r[k])+'">').join('')+
+ '<button class="remove" aria-label="'+t('删除','Remove')+' '+code(i)+'" '+(rows.length===1?'disabled':'')+'>×</button></div>').join('');
+ $('add').disabled=rows.length>=24;
+}
+function localize(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ const copy={lang:t('English','中文'),printLabel:t('打印','Print'),title:t('标签拼版计算器','Label sheet planner'),subtitle:t('每张纸重复同一版式。每款至少占一格，可留白，不计损耗。','One fixed layout. At least one slot per SKU. Blanks allowed. No spoilage.'),slotLabel:t('每张格数','Slots per sheet'),slotHint:t('1 至 24 个等大格','1–24 equal slots'),add:t('＋ 添加款式','＋ Add SKU'),hint:t('多印上限按每款整批的个数计算。修改数字即可重算。','Extra caps are per SKU for the entire run. Edits recalculate instantly.'),method:t('计算方法与适用范围','Method and limits'),formula:t('先用总需求量除以格数并向上取整，得到起算张数。逐张数检查，直到最小的单款「需求量加多印上限」。每款每张至少占 ⌈需求量 ÷ 张数⌉ 格，至多占 ⌊(需求量 + 多印上限) ÷ 张数⌋ 格。每款最少格数均不超过各自上限，且合计能放下，才可生产。首个合格张数即最小值，按最少格数排版。','Start at total demand divided by the slots per sheet, rounded up. Check each sheet count up to the smallest value of (quantity + cap) across SKUs. A SKU needs at least ceil(quantity / sheets) slots and permits at most floor((quantity + cap) / sheets). The first count where all ranges are valid and the minimums fit is optimal. Assign the minimums.'),limits:t('每款需求量为 1–100,000，多印上限为 0–100,000，均为整数。图示仅表示格位分配，不含实际尺寸、出血或裁切设置。所有计算均在本机完成。','Use whole quantities of 1–100,000 and extra caps of 0–100,000. The diagram shows slot allocation only. It excludes physical dimensions, bleed and cut settings. All calculations run locally.')};
+ for(const [k,v] of Object.entries(copy))$(k).textContent=v;
+ document.title='Plate Mix · '+copy.title;
+ $('minus').ariaLabel=t('减少一格','Remove a slot');$('plus').ariaLabel=t('增加一格','Add a slot');
+ $('cases').innerHTML=t(['留一格','少一个','排满版'],['One blank','One less','Full plate']).map((s,i)=>'<button data-id="'+i+'">'+s+'</button>').join('');
+ editor();update();
+}
+function solve(data,slots){
+ const start=Math.ceil(data.reduce((s,r)=>s+r.q,0)/slots),end=Math.min(...data.map(r=>r.q+r.e));
+ const at=n=>data.map(({q})=>Math.ceil(q/n));
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ const initial=at(start);
+ // Slot usage never increases. Overrun feasibility can change in either direction.
+ let lo=start,hi=Math.max(...data.map(r=>r.q));
+ while(lo<hi){
+  const mid=Math.floor((lo+hi)/2);
+  if(sum(at(mid))<=slots)hi=mid;else lo=mid+1;
+ }
+ const fit=lo;
+ for(let n=fit;n<=end;n++){
+  if(data.every(({q,e})=>Math.ceil(q/n)<=Math.floor((q+e)/n)))
+   return {ok:true,n,a:at(n),start,end,initial,fit};
+ }
+ return {ok:false,n:fit,a:at(fit),start,end,initial,fit};
+}
+const art=[
+ '<path fill="#ec5b40" d="M50 28C16 3 0 68 50 93c48-23 35-86 0-65Z"/><path d="M50 28Q75 49 50 92" fill="#d74231"/><path fill="#286338" d="M50 28Q52 3 86 7Q76 30 50 28"/><path stroke="#fff2c7" stroke-width="5" stroke-linecap="round" fill="none" d="M30 37q-6 5-5 14"/>',
+ '<path fill="#23613e" d="M53 82Q20 44 68 5Q92 54 53 82"/><path fill="#5b922e" d="M49 84Q11 77 12 39Q51 37 49 84M51 84Q51 52 93 51Q85 86 51 84"/><path d="M47 93 65 22M49 81 24 52M50 82 79 62" stroke="#ebf4b0" stroke-width="3" fill="none"/>',
+ '<circle cx="53" cy="56" r="35" fill="#774181"/><path fill="#54205e" d="M53 91Q100 46 53 21a35 35 0 0 1 0 70"/><path d="M54 27Q67 3 86 9M54 27Q45 6 19 12Q22 32 54 27" stroke="#274b34" fill="#386347" stroke-width="4"/><path stroke="#edbad7" stroke-width="5" stroke-linecap="round" fill="none" d="M38 37q-9 5-9 14"/>'
+];
+function drawing(a,slots){
+ const ids=a.flatMap((v,i)=>Array(v).fill(i));
+ let cols=Math.ceil(Math.sqrt(slots*1.25));
+ if(slots===1)cols=1;
+ for(let k=cols;k<=Math.min(slots,cols+1);k++)if(slots%k===0){cols=k;break}
+ let html='<div class="sheet" aria-hidden="true" style="--cols:'+cols+';max-width:'+Math.min(cols*135,405)+'px"><i></i><i></i><i></i><i></i>';
+ for(let k=0;k<slots;k++){
+  const i=ids[k];
+  if(i===undefined){html+='<div class="label blank">'+(slots<=12?t('留白','Blank'):'—')+'</div>';continue}
+  const graphic=(rows[i].label==null&&art[rows[i].fruit])||'<text x="50" y="72" text-anchor="middle" font-family="sans-serif" fill="#193b37" font-size="58" font-weight="bold">'+code(i)+'</text>';
+  html+='<div class="label" style="background:'+hue(i)+'"><span>'+code(i)+'</span><svg viewBox="0 0 100 100">'+graphic+'</svg></div>';
+ }
+ return html+'</div>';
+}
+function update(){
+ const slots=Number($('slots').value);
+ $('plus').disabled=slots>=24;$('minus').disabled=slots<=1;
+ Array.from($('cases').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(selected===i)));
+ const out=$('result'),proof=$('steps');
+ const stop=(title,msg)=>{proof.hidden=true;out.innerHTML='<div class="empty"><h2>'+title+'</h2><p>'+msg+'</p></div>'};
+ if(document.querySelector('input:invalid'))return stop(t('请检查输入','Check the highlighted inputs'),t('格数 1–24，需求量 1–100,000，多印上限 0–100,000。请输入整数。','Use integers. Slots 1–24, required 1–100,000, extra cap 0–100,000.'));
+ if(rows.length>slots)return stop(t('无解','No solution'),t('每款至少需要一格。当前有 '+rows.length+' 款，只有 '+slots+' 格。','Every SKU needs a slot. There are '+rows.length+' SKUs but only '+slots+' slots.'));
+ proof.hidden=false;
+ const data=rows.map(r=>({q:+r.q,e:+r.e}));
+ const {ok,n,a,start,end,initial,fit}=solve(data,slots);
+ const used=a.reduce((x,y)=>x+y,0);
+ const over=a.map((v,i)=>v*n-data[i].q);
+ const total=over.reduce((x,y)=>x+y,0);
+ const need=data.reduce((x,r)=>x+r.q,0);
+ const firstSlots=initial.reduce((x,y)=>x+y,0);
+ let reasons=[t('共需 '+num(need)+' 个，每张 '+slots+' 格，至少要 '+num(start)+' 张。','At least '+num(start)+' sheets for '+num(need)+' labels across '+slots+' slots per sheet.')];
+ if(firstSlots>slots)reasons.push(t(num(start)+' 张时需要 '+initial.join(' + ')+' = '+firstSlots+' 格。到 '+num(fit)+' 张才排得下。',num(start)+' sheets need '+initial.join(' + ')+' = '+firstSlots+' slots. The layout first fits at '+num(fit)+' sheets.'));
+ if(ok)reasons.push(t(num(n)+' 张时各款均未超限，每张空 '+(slots-used)+' 格。','At '+num(n)+' sheets every SKU meets its cap. Blanks per sheet = '+(slots-used)+'.'));
+ else{
+  reasons.push(t('每款每张至少印一个，因此最多可印 '+num(end)+' 张。此范围内没有合格版式。','Each SKU prints at least once per sheet, limiting the run to '+num(end)+' sheets. No layout in range meets every cap.'));
+  over.forEach((v,i)=>{if(v>data[i].e)reasons.push(t('试排 '+num(n)+' 张时，'+code(i)+' 款多印 '+num(v)+' 个，比上限多 '+num(v-data[i].e)+' 个。','At '+num(n)+' trial sheets, '+code(i)+' has '+num(v)+' extra, exceeding its cap by '+num(v-data[i].e)+'.'))});
+ }
+ proof.innerHTML='<h2>'+t('计算依据','How it adds up')+'</h2><div class="'+(ok?'':'warn')+'">'+reasons.map(r=>'<div class="reason"><div>'+r+'</div></div>').join('')+'</div>';
+ const labels=ok?t(['最少张数','共印标签','合计多印'],['Min. sheets','Total labels','Total extra']):t(['计算结果','试排张数','超限款数'],['Result','Trial sheets','Over cap']);
+ const stats=ok?[num(n),num(used*n),num(total)]:[t('无解','No solution'),num(n),over.filter((v,i)=>v>data[i].e).length];
+ const heads=t(['款名','每张格数','总印量','多印','上限'],['SKU','Slots / sheet','Printed','Extra','Cap']);
+ out.innerHTML='<div class="banner '+(ok?'':'failed')+'">'+labels.map((l,i)=>'<div class="metric"><span>'+l+'</span><b>'+stats[i]+'</b></div>').join('')+'</div>'+
+ '<div class="scene"><div class="row"><span class="'+(ok?'':'bad')+'">'+(ok?t('单张版式','Sheet layout'):t('超限试排 · 不可生产','Over cap · Invalid trial'))+'</span><span>'+t('已用 '+used+' / '+slots+' 格 · 留白 '+(slots-used),used+' / '+slots+' slots used · '+(slots-used)+' blank')+'</span></div>'+drawing(a,slots)+'</div>'+
+ '<div class="tablebox"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,i)=>'<tr><td>'+tag(i)+esc(name(rows[i],i))+'</td><td><strong>'+a[i]+'</strong></td><td>'+num(a[i]*n)+'</td><td class="'+(over[i]>r.e?'bad':'')+'">'+num(over[i])+(over[i]>r.e?' !':'')+'</td><td>'+num(r.e)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function edit(){selected=-1;update()}
+$('cases').onclick=e=>{if(e.target.dataset.id!=null)load(+e.target.dataset.id)};
+$('items').oninput=e=>{const input=e.target;rows[Array.from($('items').children).indexOf(input.closest('.editor'))][input.dataset.key]=input.value;edit()};
+$('items').onclick=e=>{if(e.target.matches('.remove')&&rows.length>1){rows.splice(Array.from($('items').children).indexOf(e.target.parentElement),1);editor();edit()}};
+$('slots').oninput=edit;
+$('plus').onclick=()=>{$('slots').stepUp();edit()};
+$('minus').onclick=()=>{$('slots').stepDown();edit()};
+$('add').onclick=()=>{if(rows.length<24){rows.push({q:'1',e:'0'});editor();edit();$('items').lastElementChild.querySelector('input').select()}};
+$('lang').onclick=()=>{en=!en;localize()};
+$('print').onclick=()=>window.print();
+load(0);localize();
+</script>
+</body>
+</html>

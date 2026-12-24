@@ -1,0 +1,24 @@
+{
+  "private": true,
+  "overrides": {
+    "@knolo/core": "6.2.4",
+    "@knolo/tools": "0.2.2"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  },
+  "name": "plate-mix",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test src/check.test.mjs",
+    "demo": "node src/demo.mjs",
+    "verify": "node src/replay.mjs",
+    "rebuild": "node src/replay.mjs --rebuild"
+  }
+}
